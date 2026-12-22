@@ -1,0 +1,4 @@
+src\prj1010.cpp:260:5: error: use of undeclared identifier 'win_shake_tick'
+  260 |     win_shake_tick();                 /* 窗口抖动放在贴图之前, 一帧内完成 */
+      |     ^~~~~~~~~~~~~~
+1 error generated.

@@ -1,0 +1,4 @@
+src\prj1000.cpp:1441:62: error: expected expression
+ 1441 |             if (g_enemies[0].y < yMin) yMin = g_enemies[0].y;`r`n            if (650.0f - g_player.y > pLift) pLift = (int)(650.0f - g_player.y);
+      |                                                              ^
+1 error generated.

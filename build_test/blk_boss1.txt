@@ -1,0 +1,175 @@
+/* ---------------- 第一阶段 · 觉醒: 兜帽 + 鹿角骨面具 + 破布长袍 + 长爪 ---------------- */
+void boss_draw_phase1(float bx, float by, float H, float t)
+{
+    float pk[48];
+    int i;
+    unsigned int cloak   = 0x00120E28u;   /* 深渊紫黑 */
+    unsigned int cloakHi = 0x002A1E52u;
+    unsigned int cloakDk = 0x00080612u;
+    unsigned int trim    = 0x00B08C42u;   /* 暗金边 */
+    unsigned int maskC   = 0x00EDECF4u;
+    unsigned int bone    = 0x00CFCCDCu;
+    unsigned int glow    = 0x00C08CFFu;
+    float sway = (float)sin((double)t * 1.1f) * H * 0.016f;
+    /* 地面阴影 + 背后透出的气场: 让它"站在场景里"而不是贴上去 */
+    gfx_ellipse(bx, by, H * 0.36f, H * 0.080f, 0x00000000u, 90);
+    gfx_glow(bx, by - H * 0.48f, H * 0.80f, 0x003A1C80u, 34);
+
+
+    /* ---- 1. 背后升腾的紫雾 ---- */
+    for (i = 0; i < 5; i++) {
+        float px = bx + (float)sin((double)(t * 0.7f + (float)i * 1.9f)) * H * (0.18f + 0.09f * (float)i);
+        float py = by - H * (0.20f + 0.16f * (float)i) + (float)cos((double)(t * 0.9f + (float)i)) * H * 0.03f;
+        gfx_glow(px, py, H * (0.16f + 0.05f * (float)i), 0x00703CC8u, 26);
+    }
+
+    /* ---- 2. 长袍: 主体(下摆撕成 9 个尖) ---- */
+    pk[0] = bx - H * 0.20f; pk[1] = by - H * 0.815f;
+    pk[2] = bx - H * 0.27f; pk[3] = by - H * 0.560f;
+    pk[4] = bx - H * 0.33f; pk[5] = by - H * 0.250f;
+    pk[6] = bx - H * 0.50f; pk[7] = by - H * 0.010f;
+    pk[8] = bx - H * 0.40f; pk[9] = by - H * 0.090f;
+    pk[10] = bx - H * 0.34f; pk[11] = by - H * 0.010f;
+    pk[12] = bx - H * 0.26f; pk[13] = by - H * 0.110f;
+    pk[14] = bx - H * 0.19f; pk[15] = by - H * 0.020f;
+    pk[16] = bx - H * 0.10f; pk[17] = by - H * 0.120f;
+    pk[18] = bx;             pk[19] = by - H * 0.030f;
+    pk[20] = bx + H * 0.10f; pk[21] = by - H * 0.120f;
+    pk[22] = bx + H * 0.19f; pk[23] = by - H * 0.020f;
+    pk[24] = bx + H * 0.26f; pk[25] = by - H * 0.110f;
+    pk[26] = bx + H * 0.34f; pk[27] = by - H * 0.010f;
+    pk[28] = bx + H * 0.40f; pk[29] = by - H * 0.090f;
+    pk[30] = bx + H * 0.50f; pk[31] = by - H * 0.010f;
+    pk[32] = bx + H * 0.33f; pk[33] = by - H * 0.250f;
+    pk[34] = bx + H * 0.27f; pk[35] = by - H * 0.560f;
+    pk[36] = bx + H * 0.20f; pk[37] = by - H * 0.815f;
+    gfx_poly(pk, 19, cloak, 253);
+
+    /* 袍子里层的暗部(让体型有厚度) */
+    pk[0] = bx - H * 0.19f; pk[1] = by - H * 0.760f;
+    pk[2] = bx + H * 0.19f; pk[3] = by - H * 0.760f;
+    pk[4] = bx + H * 0.26f; pk[5] = by - H * 0.180f;
+    pk[6] = bx - H * 0.26f; pk[7] = by - H * 0.180f;
+    gfx_poly(pk, 4, cloakDk, 190);
+
+    /* 左右两片受光的外摆 */
+    pk[0] = bx - H * 0.20f; pk[1] = by - H * 0.800f;
+    pk[2] = bx - H * 0.31f; pk[3] = by - H * 0.520f;
+    pk[4] = bx - H * 0.47f; pk[5] = by - H * 0.030f;
+    pk[6] = bx - H * 0.38f; pk[7] = by - H * 0.100f;
+    pk[8] = bx - H * 0.25f; pk[9] = by - H * 0.420f;
+    gfx_poly(pk, 5, cloakHi, 120);
+    pk[0] = bx + H * 0.20f; pk[1] = by - H * 0.800f;
+    pk[2] = bx + H * 0.31f; pk[3] = by - H * 0.520f;
+    pk[4] = bx + H * 0.47f; pk[5] = by - H * 0.030f;
+    pk[6] = bx + H * 0.38f; pk[7] = by - H * 0.100f;
+    pk[8] = bx + H * 0.25f; pk[9] = by - H * 0.420f;
+    gfx_poly(pk, 5, cloakHi, 150);
+
+    /* 前襟的暗金边: 从肩一路垂到下摆 */
+    gfx_line(bx - H * 0.085f, by - H * 0.800f, bx - H * 0.115f, by - H * 0.470f, 2.6f, trim, 205);
+    gfx_line(bx - H * 0.115f, by - H * 0.470f, bx - H * 0.150f, by - H * 0.040f, 2.6f, trim, 175);
+    gfx_line(bx + H * 0.085f, by - H * 0.800f, bx + H * 0.115f, by - H * 0.470f, 2.6f, trim, 205);
+    gfx_line(bx + H * 0.115f, by - H * 0.470f, bx + H * 0.150f, by - H * 0.040f, 2.6f, trim, 175);
+
+    /* 下摆垂下来的四条破布(比袍身更碎) */
+    cloth_strip(bx - H * 0.30f, by - H * 0.230f, H * 0.230f, 5.0f, -0.10f, cloakDk, 220, t, 0.4f);
+    cloth_strip(bx - H * 0.10f, by - H * 0.180f, H * 0.180f, 4.0f, -0.04f, cloakDk, 210, t, 1.7f);
+    cloth_strip(bx + H * 0.12f, by - H * 0.190f, H * 0.190f, 4.0f, 0.05f, cloakDk, 210, t, 2.9f);
+    cloth_strip(bx + H * 0.32f, by - H * 0.240f, H * 0.220f, 5.0f, 0.10f, cloakDk, 220, t, 4.1f);
+
+    /* ---- 3. 肩甲 + 长臂 + 五根长爪 ---- */
+    for (i = -1; i <= 1; i += 2) {
+        float f = (float)i;
+        float shx = bx + f * H * 0.222f, shy = by - H * 0.775f;
+        float ex  = bx + f * H * 0.340f, ey  = by - H * 0.555f;
+        float hx  = bx + f * H * 0.398f + sway, hy = by - H * 0.330f;
+        /* 肩甲: 带尖的护肩 */
+        pk[0] = shx - f * H * 0.010f; pk[1] = shy - H * 0.050f;
+        pk[2] = shx + f * H * 0.150f; pk[3] = shy - H * 0.030f;
+        pk[4] = shx + f * H * 0.120f; pk[5] = shy + H * 0.090f;
+        pk[6] = shx + f * H * 0.010f; pk[7] = shy + H * 0.060f;
+        gfx_poly(pk, 4, cloakHi, 235);
+        gfx_line(pk[2], pk[3], pk[4], pk[5], 2.0f, trim, 190);
+        /* 上臂 + 前臂(前臂提亮一档, 不然和袍子糊在一起) */
+        gfx_line(shx, shy + H * 0.02f, ex, ey, H * 0.062f, cloak, 252);
+        gfx_line(ex, ey, hx, hy, H * 0.050f, 0x003A2A6Cu, 252);
+        gfx_line(shx, shy + H * 0.02f, ex, ey, 1.6f, cloakHi, 130);
+        gfx_line(ex, ey, hx, hy, 1.2f, 0x009884C8u, 150);
+        /* 手: 掌 + 五根细长的爪 */
+        gfx_circle(hx, hy, H * 0.045f, 0x000D0A18u, 255);
+        gfx_circle(hx, hy, H * 0.032f, bone, 205);
+        {
+            int k;
+            for (k = 0; k < 5; k++) {
+                float spread = (float)(k - 2) * 0.30f;
+                float len = H * (0.105f - 0.012f * (float)abs(k - 2));
+                float ax = hx + f * (H * 0.020f + spread * H * 0.045f);
+                float ay = hy + H * 0.030f + (float)fabs((double)spread) * H * 0.020f;
+                gfx_line(hx, hy, ax, ay, 2.6f, bone, 235);
+                gfx_line(ax, ay, ax + f * len * 0.55f, ay + len, 1.8f, bone, 215);
+            }
+        }
+    }
+
+    /* ---- 4. 胸前: 暗金扣 + 垂下的链子 ---- */
+    gfx_line(bx, by - H * 0.800f, bx, by - H * 0.600f, 1.4f, trim, 170);
+    gfx_diamond(bx, by - H * 0.560f, H * 0.030f, trim, 235);
+    gfx_diamond(bx, by - H * 0.560f, H * 0.013f, 0x00F0E0B0u, 245);
+    for (i = 0; i < 3; i++) {
+        float cy2 = by - H * 0.500f + (float)i * H * 0.055f;
+        float cx2 = bx + (float)sin((double)(t * 1.4f + (float)i * 0.8f)) * H * 0.012f;
+        gfx_ring(cx2, cy2, H * 0.014f, H * 0.020f, trim, 190);
+    }
+
+    /* ---- 5. 兜帽 ---- */
+    pk[0] = bx - H * 0.210f; pk[1] = by - H * 0.800f;
+    pk[2] = bx - H * 0.185f; pk[3] = by - H * 0.930f;
+    pk[4] = bx - H * 0.075f; pk[5] = by - H * 1.030f;
+    pk[6] = bx;              pk[7] = by - H * 1.075f;
+    pk[8] = bx + H * 0.075f; pk[9] = by - H * 1.030f;
+    pk[10] = bx + H * 0.185f; pk[11] = by - H * 0.930f;
+    pk[12] = bx + H * 0.210f; pk[13] = by - H * 0.800f;
+    pk[14] = bx + H * 0.120f; pk[15] = by - H * 0.845f;
+    pk[16] = bx - H * 0.120f; pk[17] = by - H * 0.845f;
+    gfx_poly(pk, 9, cloak, 250);
+    gfx_line(pk[2], pk[3], pk[4], pk[5], 2.0f, trim, 165);
+    gfx_line(pk[4], pk[5], pk[6], pk[7], 2.0f, trim, 165);
+    gfx_line(pk[6], pk[7], pk[8], pk[9], 2.0f, trim, 165);
+    gfx_line(pk[8], pk[9], pk[10], pk[11], 2.0f, trim, 165);
+    /* 兜帽的外轮廓: 一道冷紫边, 让帽子的形状在暗背景里透出来 */
+    gfx_line(pk[0], pk[1], pk[2], pk[3], 1.8f, 0x007A5ACC, 190);
+    gfx_line(pk[2], pk[3], pk[4], pk[5], 1.8f, 0x007A5ACC, 190);
+    gfx_line(pk[4], pk[5], pk[6], pk[7], 2.4f, 0x009070E0, 210);
+    gfx_line(pk[6], pk[7], pk[8], pk[9], 2.4f, 0x009070E0, 210);
+    gfx_line(pk[8], pk[9], pk[10], pk[11], 1.8f, 0x007A5ACC, 190);
+    gfx_line(pk[10], pk[11], pk[12], pk[13], 1.8f, 0x007A5ACC, 190);
+    /* 兜帽里的黑 */
+    gfx_ellipse(bx, by - H * 0.880f, H * 0.105f, H * 0.095f, 0x00060410u, 250);
+
+    /* ---- 6. 骨面具 + 鹿角冠 ---- */
+    draw_mask(bx, by - H * 0.880f, H * 0.200f, 0, glow);
+    /* 额外两对分叉角: 让"角冠"像设定图那样铺开 */
+    gfx_line(bx - H * 0.055f, by - H * 1.010f, bx - H * 0.145f, by - H * 1.150f, 3.2f, maskC, 240);
+    gfx_line(bx - H * 0.145f, by - H * 1.150f, bx - H * 0.230f, by - H * 1.215f, 2.2f, bone, 225);
+    gfx_line(bx - H * 0.145f, by - H * 1.150f, bx - H * 0.115f, by - H * 1.245f, 2.0f, bone, 215);
+    gfx_line(bx + H * 0.055f, by - H * 1.010f, bx + H * 0.145f, by - H * 1.150f, 3.2f, maskC, 240);
+    gfx_line(bx + H * 0.145f, by - H * 1.150f, bx + H * 0.230f, by - H * 1.215f, 2.2f, bone, 225);
+    gfx_line(bx + H * 0.145f, by - H * 1.150f, bx + H * 0.115f, by - H * 1.245f, 2.0f, bone, 215);
+    /* 面具下方的白发(设定图里从兜帽里漏出来的几缕) */
+    for (i = -1; i <= 1; i++) {
+        float hx2 = bx + (float)i * H * 0.075f;
+        float sw2 = (float)sin((double)(t * 1.5f + (float)i)) * H * 0.016f;
+        gfx_line(hx2, by - H * 0.815f, hx2 + sw2, by - H * 0.735f, 2.6f, 0x00DCDAE8u, 200);
+    }
+
+    /* ---- 7. 飘起来的紫烬 ---- */
+    for (i = 0; i < 9; i++) {
+        float px = bx + (float)sin((double)(t * 0.8f + (float)i * 2.1f)) * H * 0.34f;
+        float py = by - H * 0.10f - (float)i * H * 0.085f
+                 + (float)sin((double)(t * 2.2f + (float)i)) * H * 0.012f;
+        float pu = 1.0f + 0.3f * (float)sin((double)(t * 3.0f + (float)i));
+        gfx_glow(px, py, H * 0.030f * pu, 0x00A070FFu, 90);
+        gfx_circle(px, py, H * 0.010f * pu, 0x00E8D8FFu, 220);
+    }
+}

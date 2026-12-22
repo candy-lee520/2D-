@@ -1,0 +1,10 @@
+src\prj1010.cpp:158:9: error: use of undeclared identifier 'g_hWait'
+  158 |     if (g_hWait) { CloseHandle(g_hWait); g_hWait = NULL; }
+      |         ^~~~~~~
+src\prj1010.cpp:158:32: error: use of undeclared identifier 'g_hWait'
+  158 |     if (g_hWait) { CloseHandle(g_hWait); g_hWait = NULL; }
+      |                                ^~~~~~~
+src\prj1010.cpp:158:42: error: use of undeclared identifier 'g_hWait'
+  158 |     if (g_hWait) { CloseHandle(g_hWait); g_hWait = NULL; }
+      |                                          ^~~~~~~
+3 errors generated.

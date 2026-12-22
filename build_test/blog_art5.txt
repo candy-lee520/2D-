@@ -1,0 +1,13 @@
+src\prj1420.cpp:141:13: error: redefinition of 'arc_stroke'
+  141 | static void arc_stroke(float cx, float cy, float r, float a0, float a1, float w,
+      |             ^
+src\prj1420.cpp:106:13: note: previous definition is here
+  106 | static void arc_stroke(float cx, float cy, float r, float a0, float a1, float w,
+      |             ^
+src\prj1420.cpp:158:13: error: redefinition of 'cloth_strip'
+  158 | static void cloth_strip(float x, float y, float len, float w, float lean,
+      |             ^
+src\prj1420.cpp:123:13: note: previous definition is here
+  123 | static void cloth_strip(float x, float y, float len, float w, float lean,
+      |             ^
+2 errors generated.

@@ -1,0 +1,31 @@
+src\prj1010.cpp:158:9: error: use of undeclared identifier 'g_hWait'
+  158 |     if (g_hWait) { CloseHandle(g_hWait); g_hWait = NULL; }
+      |         ^~~~~~~
+src\prj1010.cpp:158:32: error: use of undeclared identifier 'g_hWait'
+  158 |     if (g_hWait) { CloseHandle(g_hWait); g_hWait = NULL; }
+      |                                ^~~~~~~
+src\prj1010.cpp:158:42: error: use of undeclared identifier 'g_hWait'
+  158 |     if (g_hWait) { CloseHandle(g_hWait); g_hWait = NULL; }
+      |                                          ^~~~~~~
+src\prj1010.cpp:236:10: error: use of undeclared identifier 'g_hWait'
+  236 |     if (!g_hWait) {
+      |          ^~~~~~~
+src\prj1010.cpp:237:9: error: use of undeclared identifier 'g_hWait'
+  237 |         g_hWait = CreateWaitableTimerExW(NULL, NULL, W_TIMER_HIGH_RES, TIMER_ALL_ACCESS);
+      |         ^~~~~~~
+src\prj1010.cpp:238:14: error: use of undeclared identifier 'g_hWait'
+  238 |         if (!g_hWait) g_hWait = CreateWaitableTimerW(NULL, FALSE, NULL);   /* 老系统退回普通定时器 */
+      |              ^~~~~~~
+src\prj1010.cpp:238:23: error: use of undeclared identifier 'g_hWait'
+  238 |         if (!g_hWait) g_hWait = CreateWaitableTimerW(NULL, FALSE, NULL);   /* 老系统退回普通定时器 */
+      |                       ^~~~~~~
+src\prj1010.cpp:240:9: error: use of undeclared identifier 'g_hWait'
+  240 |     if (g_hWait) {
+      |         ^~~~~~~
+src\prj1010.cpp:243:30: error: use of undeclared identifier 'g_hWait'
+  243 |         if (SetWaitableTimer(g_hWait, &due, 0, NULL, NULL, FALSE))
+      |                              ^~~~~~~
+src\prj1010.cpp:244:33: error: use of undeclared identifier 'g_hWait'
+  244 |             WaitForSingleObject(g_hWait, INFINITE);
+      |                                 ^~~~~~~
+10 errors generated.

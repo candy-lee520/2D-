@@ -1,0 +1,61 @@
+/* 白色面具 + 鹿角冠 + 眼缝。
+   设定图: 上窄下尖的长 skull, 颧骨收进去、下颌拉长; 角是带分叉的鹿角式弯角,
+   一共产四支; 眼窝是黑洞里透紫光, 第三阶段额心再开一只竖眼。 */
+static void draw_mask(float bx, float cy, float s, int thirdEye, unsigned int glowCol)
+{
+    float pk[16];
+    float jawY = cy + s * 0.86f;
+    /* 头骨主体 */
+    pk[0] = bx - s * 0.36f; pk[1] = cy - s * 0.60f;
+    pk[2] = bx - s * 0.44f; pk[3] = cy + s * 0.04f;
+    pk[4] = bx - s * 0.22f; pk[5] = cy + s * 0.52f;
+    pk[6] = bx;             pk[7] = jawY;
+    pk[8] = bx + s * 0.22f; pk[9] = cy + s * 0.52f;
+    pk[10] = bx + s * 0.44f; pk[11] = cy + s * 0.04f;
+    pk[12] = bx + s * 0.36f; pk[13] = cy - s * 0.60f;
+    gfx_poly(pk, 7, 0x00EDECF4u, 252);
+    /* 颧骨阴影 + 下颌阴影 */
+    gfx_line(bx - s * 0.33f, cy + s * 0.02f, bx - s * 0.13f, cy + s * 0.36f, 1.6f, 0x00B0ACC4u, 130);
+    gfx_line(bx + s * 0.33f, cy + s * 0.02f, bx + s * 0.13f, cy + s * 0.36f, 1.6f, 0x00B0ACC4u, 130);
+    gfx_line(bx - s * 0.10f, cy + s * 0.62f, bx + s * 0.10f, cy + s * 0.62f, 1.4f, 0x00B0ACC4u, 110);
+    /* 额头正中一道裂纹 */
+    gfx_line(bx, cy - s * 0.58f, bx - s * 0.02f, cy - s * 0.20f, 1.5f, 0x009C98B0u, 150);
+    /* 眼窝: 斜着的黑缝, 里面透光 */
+    pk[0] = bx - s * 0.30f; pk[1] = cy - s * 0.22f;
+    pk[2] = bx - s * 0.08f; pk[3] = cy - s * 0.14f;
+    pk[4] = bx - s * 0.09f; pk[5] = cy + s * 0.02f;
+    pk[6] = bx - s * 0.31f; pk[7] = cy - s * 0.06f;
+    gfx_poly(pk, 4, 0x000A0814u, 255);
+    pk[0] = bx + s * 0.30f; pk[1] = cy - s * 0.22f;
+    pk[2] = bx + s * 0.08f; pk[3] = cy - s * 0.14f;
+    pk[4] = bx + s * 0.09f; pk[5] = cy + s * 0.02f;
+    pk[6] = bx + s * 0.31f; pk[7] = cy - s * 0.06f;
+    gfx_poly(pk, 4, 0x000A0814u, 255);
+    gfx_glow(bx - s * 0.19f, cy - s * 0.10f, s * 0.19f, glowCol, 170);
+    gfx_glow(bx + s * 0.19f, cy - s * 0.10f, s * 0.19f, glowCol, 170);
+    gfx_circle(bx - s * 0.185f, cy - s * 0.10f, s * 0.045f, 0x00F4ECFFu, 230);
+    gfx_circle(bx + s * 0.185f, cy - s * 0.10f, s * 0.045f, 0x00F4ECFFu, 230);
+    /* 四支鹿角: 每侧一支长的、一支短的, 长的那支再分两个叉 */
+    gfx_line(bx - s * 0.30f, cy - s * 0.52f, bx - s * 0.80f, cy - s * 1.06f, s * 0.13f, 0x00EDECF4u, 245);
+    gfx_line(bx - s * 0.80f, cy - s * 1.06f, bx - s * 0.72f, cy - s * 1.62f, s * 0.105f, 0x00DAD6E8u, 238);
+    gfx_line(bx - s * 0.66f, cy - s * 0.80f, bx - s * 1.02f, cy - s * 1.08f, s * 0.060f, 0x00DAD6E8u, 222);
+    gfx_line(bx - s * 0.44f, cy - s * 0.72f, bx - s * 0.56f, cy - s * 1.28f, s * 0.055f, 0x00DAD6E8u, 210);
+    gfx_line(bx + s * 0.30f, cy - s * 0.52f, bx + s * 0.80f, cy - s * 1.06f, s * 0.13f, 0x00EDECF4u, 245);
+    gfx_line(bx + s * 0.80f, cy - s * 1.06f, bx + s * 0.72f, cy - s * 1.62f, s * 0.105f, 0x00DAD6E8u, 238);
+    gfx_line(bx + s * 0.66f, cy - s * 0.80f, bx + s * 1.02f, cy - s * 1.08f, s * 0.060f, 0x00DAD6E8u, 222);
+    gfx_line(bx + s * 0.44f, cy - s * 0.72f, bx + s * 0.56f, cy - s * 1.28f, s * 0.055f, 0x00DAD6E8u, 210);
+    /* 角根的一圈小尖: 冠 */
+    {
+        int i;
+        for (i = -2; i <= 2; i++) {
+            float ax = bx + (float)i * s * 0.13f;
+            gfx_line(ax, cy - s * 0.56f, ax + (float)i * s * 0.05f, cy - s * 0.86f, s * 0.045f, 0x00DAD6E8u, 200);
+        }
+    }
+    if (thirdEye) {
+        gfx_glow(bx, cy - s * 0.56f, s * 0.26f, glowCol, 190);
+        gfx_ellipse(bx, cy - s * 0.56f, s * 0.095f, s * 0.16f, 0x00141028u, 250);
+        gfx_ellipse(bx, cy - s * 0.56f, s * 0.060f, s * 0.115f, glowCol, 220);
+        gfx_circle(bx, cy - s * 0.56f, s * 0.030f, 0x00FFFFFFu, 245);
+    }
+}

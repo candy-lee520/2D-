@@ -1,0 +1,140 @@
+/* ---------------- 第三阶段 · 终焉: 多重日轮 + 虚空核 + 两侧月牙刃 ---------------- */
+void boss_draw_phase3(float bx, float by, float H, float t)
+{
+    float pk[32];
+    int i, k;
+    unsigned int robe = 0x00191238u;
+    unsigned int robeHi = 0x00281C4Eu;
+    unsigned int rim  = 0x009070E0u;
+    unsigned int glow = 0x00B98CFFu;
+    float cy = by - H * 0.905f;      /* 日轮圆心 */
+    /* 地面阴影 + 背后透出的气场: 让它"站在场景里"而不是贴上去 */
+    gfx_ellipse(bx, by, H * 0.36f, H * 0.080f, 0x00000000u, 90);
+    gfx_glow(bx, by - H * 0.52f, H * 0.86f, 0x0040208Cu, 30);
+
+
+    /* ---- 1. 背景的紫色光柱 ---- */
+    gfx_rect_a(bx - H * 0.060f, by - H * 2.30f, H * 0.120f, H * 1.52f, 0x008A5CFFu, 20);
+    gfx_rect_a(bx - H * 0.024f, by - H * 2.30f, H * 0.048f, H * 1.52f, 0x00C8A8FFu, 28);
+
+    /* ---- 2. 三重日轮 ---- */
+    gfx_glow(bx, cy, H * 0.82f, 0x009060E0u, 64);
+    gfx_ring(bx, cy, H * 0.300f, H * 0.322f, 0x00B98CFFu, 205);
+    gfx_ring(bx, cy, H * 0.410f, H * 0.428f, 0x007A5ACCU, 170);
+    gfx_ring(bx, cy, H * 0.520f, H * 0.534f, 0x00543C96u, 135);
+    for (i = 0; i < 24; i++) {
+        float a = (float)i * 0.2618f + t * 0.30f;
+        float r0 = H * 0.548f;
+        float r1 = (i % 2) ? H * 0.588f : H * 0.638f;
+        gfx_line(bx + (float)cos((double)a) * r0, cy + (float)sin((double)a) * r0,
+                 bx + (float)cos((double)a) * r1, cy + (float)sin((double)a) * r1,
+                 (i % 2) ? 1.8f : 3.0f, glow, (i % 2) ? 125 : 190);
+    }
+    for (i = 0; i < 8; i++) {
+        float a = -(float)i * 0.7854f - t * 0.55f;
+        gfx_line(bx + (float)cos((double)a) * H * 0.150f, cy + (float)sin((double)a) * H * 0.150f,
+                 bx + (float)cos((double)a) * H * 0.300f, cy + (float)sin((double)a) * H * 0.300f,
+                 2.4f, 0x00E0D0FFu, 160);
+    }
+    /* 日轮里的虚空核: 竖着的白光裂隙 */
+    gfx_ellipse(bx, cy, H * 0.115f, H * 0.150f, 0x00141030u, 250);
+    gfx_ellipse(bx, cy, H * 0.070f, H * 0.120f, 0x00C8A8FFu, 200);
+    gfx_ellipse(bx, cy, H * 0.026f, H * 0.098f, 0x00FFFFFFu, 240);
+
+    /* ---- 3. 两侧的浮空弯刃: 真正的月牙形, 刃口朝外 ---- */
+    for (k = -1; k <= 1; k += 2) {
+        float ox = bx + (float)k * H * 0.410f;
+        float oy = by - H * 0.545f + (float)sin((double)(t * 1.6f + k)) * H * 0.030f;
+        gfx_glow(ox, oy, H * 0.16f, glow, 80);
+        if (k > 0)
+            crescent(ox, oy, H * 0.170f, H * 0.030f, -1.34f, 1.34f, 0x00E4D8FFu, 235);
+        else
+            crescent(ox, oy, H * 0.170f, H * 0.030f, 3.14159f - 1.34f, 3.14159f + 1.34f, 0x00E4D8FFu, 235);
+        /* 内层的白刃 */
+        if (k > 0)
+            crescent(ox, oy, H * 0.170f, H * 0.011f, -1.12f, 1.12f, 0x00FFFFFFu, 235);
+        else
+            crescent(ox, oy, H * 0.170f, H * 0.011f, 3.14159f - 1.12f, 3.14159f + 1.12f, 0x00FFFFFFu, 235);
+    }
+
+    /* ---- 4. 腰间的轨道环 ---- */
+    gfx_ring(bx, by - H * 0.400f, H * 0.230f, H * 0.252f, 0x00C8A0FFu, 150);
+    gfx_ring(bx, by - H * 0.400f, H * 0.265f, H * 0.278f, 0x007A5ACCU, 100);
+    for (i = 0; i < 3; i++) {
+        float a = t * 1.2f + (float)i * 2.094f;
+        float ox = bx + (float)cos((double)a) * H * 0.252f;
+        float oy = by - H * 0.400f + (float)sin((double)a) * H * 0.252f * 0.34f;
+        gfx_glow(ox, oy, H * 0.070f, 0x00E0D0FFu, 140);
+        gfx_circle(ox, oy, H * 0.020f, 0x00FFFFFFu, 235);
+    }
+
+    /* ---- 5. 虚空之躯: 上窄下宽, 下摆化成破布 ---- */
+    pk[0] = bx - H * 0.165f; pk[1] = by;
+    pk[2] = bx - H * 0.150f; pk[3] = by - H * 0.180f;
+    pk[4] = bx - H * 0.105f; pk[5] = by - H * 0.400f;
+    pk[6] = bx - H * 0.092f; pk[7] = by - H * 0.590f;
+    pk[8] = bx - H * 0.058f; pk[9] = by - H * 0.680f;
+    pk[10] = bx;              pk[11] = by - H * 0.730f;
+    pk[12] = bx + H * 0.058f; pk[13] = by - H * 0.680f;
+    pk[14] = bx + H * 0.092f; pk[15] = by - H * 0.590f;
+    pk[16] = bx + H * 0.105f; pk[17] = by - H * 0.400f;
+    pk[18] = bx + H * 0.150f; pk[19] = by - H * 0.180f;
+    pk[20] = bx + H * 0.165f; pk[21] = by;
+    gfx_poly(pk, 11, robe, 253);
+    /* 中间一道受光的亮面 */
+    pk[0] = bx - H * 0.055f; pk[1] = by - H * 0.660f;
+    pk[2] = bx + H * 0.030f; pk[3] = by - H * 0.660f;
+    pk[4] = bx + H * 0.070f; pk[5] = by - H * 0.060f;
+    pk[6] = bx - H * 0.060f; pk[7] = by - H * 0.060f;
+    gfx_poly(pk, 4, robeHi, 170);
+    /* 两侧的紫边 */
+    gfx_line(bx - H * 0.105f, by - H * 0.660f, bx - H * 0.150f, by - H * 0.120f, 2.0f, rim, 175);
+    gfx_line(bx + H * 0.105f, by - H * 0.660f, bx + H * 0.150f, by - H * 0.120f, 2.0f, rim, 175);
+    /* 下摆: 五条垂进虚空的布 */
+    cloth_strip(bx - H * 0.130f, by - H * 0.130f, H * 0.220f, 4.8f, -0.12f, 0x000A0614u, 230, t, 0.3f);
+    cloth_strip(bx - H * 0.060f, by - H * 0.060f, H * 0.260f, 4.2f, -0.03f, 0x000A0614u, 220, t, 1.5f);
+    cloth_strip(bx + H * 0.010f, by - H * 0.050f, H * 0.280f, 4.2f, 0.02f, 0x000A0614u, 220, t, 2.2f);
+    cloth_strip(bx + H * 0.075f, by - H * 0.080f, H * 0.240f, 4.2f, 0.08f, 0x000A0614u, 220, t, 3.3f);
+    cloth_strip(bx + H * 0.135f, by - H * 0.140f, H * 0.210f, 4.8f, 0.12f, 0x000A0614u, 230, t, 4.4f);
+
+    /* ---- 6. 胸口的虚空核 ---- */
+    gfx_glow(bx, by - H * 0.500f, H * 0.230f, 0x00A070FFu, 140);
+    gfx_ring(bx, by - H * 0.500f, H * 0.078f, H * 0.095f, 0x00C8A0FFu, 215);
+    gfx_ring(bx, by - H * 0.500f, H * 0.042f, H * 0.055f, 0x00F0E4FFu, 225);
+    gfx_circle(bx, by - H * 0.500f, H * 0.022f, 0x00FFFFFFu, 250);
+    /* 从核里垂下来的四条光丝 */
+    for (i = -1; i <= 2; i++) {
+        float sx = bx + (float)i * H * 0.045f;
+        gfx_line(bx, by - H * 0.500f, sx, by - H * 0.330f, 1.4f, 0x00C8A8FFu, 110);
+    }
+
+    /* ---- 7. 浮空的双手: 掌心朝下, 指尖垂着紫光 ---- */
+    for (k = -1; k <= 1; k += 2) {
+        float hx = bx + (float)k * H * 0.300f + (float)sin((double)(t * 1.4f + k)) * H * 0.020f;
+        float hy = by - H * 0.470f + (float)sin((double)(t * 2.0f + k)) * H * 0.028f;
+        gfx_glow(hx, hy, H * 0.160f, 0x009060E0u, 100);
+        gfx_circle(hx, hy, H * 0.058f, 0x00140F24u, 252);
+        gfx_circle(hx, hy, H * 0.040f, 0x00E8E0F4u, 215);
+        for (i = 0; i < 4; i++) {
+            float fa = (float)(i - 1.5f) * 0.30f;
+            gfx_line(hx, hy, hx + (float)k * H * 0.026f + fa * H * 0.110f, hy + H * 0.105f,
+                     2.8f, 0x00D8C0FFu, 215);
+            gfx_line(hx + (float)k * H * 0.026f + fa * H * 0.110f, hy + H * 0.105f,
+                     hx + (float)k * H * 0.030f + fa * H * 0.120f, hy + H * 0.145f,
+                     1.6f, 0x00B98CFFu, 155);
+        }
+    }
+
+    /* ---- 8. 三眼面具 + 白发 ---- */
+    draw_mask(bx, by - H * 0.830f, H * 0.185f, 1, glow);
+    draw_hair(bx, by - H * 0.870f, H * 0.230f, t, 0x00E8E6F4u);
+
+    /* ---- 9. 升腾的虚空粒子 ---- */
+    for (i = 0; i < 10; i++) {
+        float px = bx + (float)sin((double)(t * 0.6f + (float)i * 1.6f)) * H * 0.40f;
+        float py = by - H * 0.20f - (float)i * H * 0.090f
+                 + (float)cos((double)(t * 1.8f + (float)i)) * H * 0.014f;
+        gfx_glow(px, py, H * 0.028f, 0x00A070FFu, 80);
+        gfx_circle(px, py, H * 0.008f, 0x00F0E8FFu, 210);
+    }
+}

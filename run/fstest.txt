@@ -1,0 +1,5 @@
+screen 2560x1600
+before 1280x720, fullscreen 2560x1600, after 1280x720 (flag=0)
+result: OK
+cfg=1 -> fullscreen=1, toggle back -> 0 OK
+present 30 frames in fullscreen: 132.6 ms (4.42 ms/frame), vsync on/off: 2.3 ms

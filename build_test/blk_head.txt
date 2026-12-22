@@ -1,0 +1,56 @@
+/* 一段圆弧描边(剑气、光环上的辐条都用它): 从 a0 扫到 a1, 线宽 w */
+static void arc_stroke(float cx, float cy, float r, float a0, float a1, float w,
+                       unsigned int c, int a)
+{
+    int n = (int)(fabsf(a1 - a0) / 0.13f) + 2;
+    int i;
+    float pa = a0;
+    for (i = 1; i <= n; i++) {
+        float k = (float)i / (float)n;
+        float an = a0 + (a1 - a0) * k;
+        gfx_line(cx + (float)cos((double)pa) * r, cy + (float)sin((double)pa) * r,
+                 cx + (float)cos((double)an) * r, cy + (float)sin((double)an) * r,
+                 w, c, a);
+        pa = an;
+    }
+}
+
+/* 一条往下垂的破布: 起点 + 长度 + 摆动的相位 */
+static void cloth_strip(float x, float y, float len, float w, float lean,
+                        unsigned int col, int a, float t, float phase)
+{
+    int i;
+    float px = x, py = y;
+    for (i = 0; i < 3; i++) {
+        float seg = len / 3.0f;
+        float sw = (float)sin((double)(t * 1.6f + phase + (float)i)) * w * 0.5f;
+        float nx = px + lean * seg * 0.6f + sw;
+        float ny = py + seg;
+        gfx_line(px, py, nx, ny, w * (1.0f - 0.25f * (float)i), col, a);
+        px = nx; py = ny;
+    }
+    gfx_line(px, py, px + lean * w * 0.8f, py + w * 1.4f, w * 0.5f, col, a - 30);
+}
+
+/* 弯月形填充: 两端收尖、中间最厚 —— BOSS 两侧的浮空弯刃用这个画 */
+static void crescent(float cx, float cy, float r, float th, float a0, float a1,
+                     unsigned int c, int a)
+{
+    float pk[52];
+    int n = 10, i, m = 0;
+    for (i = 0; i <= n; i++) {
+        float k = (float)i / (float)n;
+        float an = a0 + (a1 - a0) * k;
+        float rr = r + th * (float)sin((double)(3.14159f * k));
+        pk[m++] = cx + (float)cos((double)an) * rr;
+        pk[m++] = cy + (float)sin((double)an) * rr;
+    }
+    for (i = n; i >= 0; i--) {
+        float k = (float)i / (float)n;
+        float an = a0 + (a1 - a0) * k;
+        float rr = r - th * (float)sin((double)(3.14159f * k));
+        pk[m++] = cx + (float)cos((double)an) * rr;
+        pk[m++] = cy + (float)sin((double)an) * rr;
+    }
+    gfx_poly(pk, m / 2, c, a);
+}

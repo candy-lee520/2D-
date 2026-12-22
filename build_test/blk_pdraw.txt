@@ -1,0 +1,228 @@
+/* 剑气弧: 三段叠加 —— 外层彩色晕 + 中层刃光 + 白色内芯,
+   再沿弧的切线甩几片碎光。a0 = 起始角, head = 当前剑尖角, sweep = 扫掠方向。 */
+static void slash_arc(float bx, float cy, float r, float a0, float head, float sweep,
+                      float thick, unsigned int bladeCol, unsigned int glowCol)
+{
+    float ang = a0;
+    float step = (sweep > 0.0f) ? 0.14f : -0.14f;
+    float mid = (a0 + head) * 0.5f;
+    int guard = 0;
+
+    /* 1. 外晕: 粗、暗、跟着弧走一圈 */
+    while (guard++ < 56) {
+        float an2 = ang + step;
+        float x1, y1, x2, y2;
+        if (sweep > 0.0f && an2 > head) an2 = head;
+        if (sweep < 0.0f && an2 < head) an2 = head;
+        x1 = bx + (float)cos((double)ang) * r;
+        y1 = cy + (float)sin((double)ang) * r;
+        x2 = bx + (float)cos((double)an2) * r;
+        y2 = cy + (float)sin((double)an2) * r;
+        gfx_line(x1, y1, x2, y2, thick * 2.6f, glowCol, 26);
+        gfx_line(x1, y1, x2, y2, thick * 1.7f, glowCol, 46);
+        gfx_line(x1, y1, x2, y2, thick * 1.05f, bladeCol, 150);
+        gfx_line(x1, y1, x2, y2, thick * 0.55f, 0x00FFFFFFu, 255);
+        if (fabsf(an2 - head) < 0.01f) break;
+        ang = an2;
+    }
+    /* 2. 弧中间再补一层更亮的窄弧, 让刀光有"厚度" */
+    ang = mid - (head - a0) * 0.28f;
+    guard = 0;
+    while (guard++ < 40) {
+        float an2 = ang + step * 0.8f;
+        float x1, y1, x2, y2;
+        if (sweep > 0.0f && an2 > head) an2 = head;
+        if (sweep < 0.0f && an2 < head) an2 = head;
+        x1 = bx + (float)cos((double)ang) * r * 0.86f;
+        y1 = cy + (float)sin((double)ang) * r * 0.86f;
+        x2 = bx + (float)cos((double)an2) * r * 0.86f;
+        y2 = cy + (float)sin((double)an2) * r * 0.86f;
+        gfx_line(x1, y1, x2, y2, thick * 0.42f, 0x00FFFFFFu, 255);
+        if (fabsf(an2 - head) < 0.02f) break;
+        ang = an2;
+    }
+    /* 3. 沿切线甩出去的三片碎光 */
+    {
+        int i;
+        for (i = 0; i < 3; i++) {
+            float a = head - sweep * (0.10f + 0.16f * (float)i);
+            float px = bx + (float)cos((double)a) * r * (1.0f + 0.10f * (float)i);
+            float py = cy + (float)sin((double)a) * r * (1.0f + 0.10f * (float)i);
+            gfx_glow(px, py, thick * (1.4f + 0.5f * (float)i), glowCol, 70 - i * 18);
+        }
+    }
+}
+
+/* 主角「旅人」: 白发、红围巾、深色长外套 —— 全部用多边形现场画, 无贴图 */
+void player_draw(void)
+{
+    Player* p = &g_player;
+    float bx = p->x - cam_x();
+    float by = p->y - cam_y();
+    float t = g_time;
+    float H = p->h;
+    float sway;
+    int i;
+
+    /* 死亡演出开始后遗体不再绘制, 由魂光粒子代替 */
+    if (death_active() && g_deathT > 0.05f) return;
+
+    /* 冲刺残影: 越靠后的越淡, 同时拖出围巾的红线 */
+    for (i = 0; i < 8; i++) {
+        float tx = p->trailX[i] - cam_x();
+        float ty = p->trailY[i] - cam_y();
+        if (p->trailX[i] == 0.0f && p->trailY[i] == 0.0f) continue;
+        gfx_rect_a(tx - H * 0.17f, ty - H * 0.97f, H * 0.34f, H * 0.97f, 0x0090B0FFu, 13);
+        gfx_rect_a(tx - H * 0.17f, ty - H * 0.96f, H * 0.10f, H * 0.40f, 0x00C0303Au, 10);
+    }
+
+    /* 地面阴影 */
+    gfx_ellipse(bx, by + 2.0f, H * 0.24f, H * 0.07f, 0x00000000u, 80);
+
+    sway = (float)sin((double)(t * 5.5f)) * 2.2f - p->vx * 0.035f;
+    if (sway > 12.0f) sway = 12.0f;
+    if (sway < -12.0f) sway = -12.0f;
+
+    /* 身体(腿、外套、躯干、头都在里面) */
+    hero_pose(bx, by, H, sway);
+
+    /* 不出刀的时候, 长刀斜挂在身侧 */
+    if (p->atkPhase == 0 && !p->charging) {
+        float f = (float)p->face;
+        float hx = bx + H * 0.14f * f;
+        float hy = by - H * 0.50f;
+        float tx = hx + f * H * 0.20f, ty = hy + H * 0.40f;
+        gfx_line(hx, hy, tx, ty, 3.4f, 0x00BFBCC8u, 235);          /* 刀身的暗边 */
+        gfx_line(hx, hy, tx - f * H * 0.006f, ty, 1.6f, 0x00F2F0F8u, 250);  /* 刃口反光 */
+        gfx_line(hx - f * H * 0.03f, hy + H * 0.012f, hx + f * H * 0.035f, hy + H * 0.012f, 3.2f, 0x00D8AE58u, 245);  /* 护手 */
+        gfx_line(hx, hy - H * 0.045f, hx, hy + H * 0.010f, 3.0f, 0x00201830u, 250);  /* 握柄 */
+        gfx_circle(hx, hy - H * 0.050f, H * 0.014f, 0x00D8AE58u, 240);                /* 柄头 */
+    }
+
+    /* ---- 蓄力: 剑收到身后, 紫色剑气向手汇聚, 蓄满时手心发白 ---- */
+    if (p->charging) {
+        float k = clampf(p->chargeT / CHARGE_FULL, 0.0f, 1.0f);
+        float fs = (float)p->face;
+        float hx = bx + fs * H * 0.16f, hy = by - H * 0.50f;
+        float r = H * (1.10f - 0.85f * k);
+        float a = t * 9.0f;
+        gfx_line(hx, hy, bx - fs * H * 0.62f, by - H * 0.64f, 3.6f, 0x00BFBCC8u, 235);
+        gfx_line(hx, hy, bx - fs * H * 0.62f, by - H * 0.64f, 1.6f, 0x00F4F2FFu, 210);
+        gfx_line(bx - fs * H * 0.04f, by - H * 0.515f, bx + fs * H * 0.03f, by - H * 0.515f, 3.0f, 0x00D8AE58u, 240);
+        gfx_glow(hx, hy, H * (0.30f + 0.34f * k), 0x009860FFu, (int)(110.0f + 140.0f * k));
+        for (i = 0; i < 9; i++) {
+            float ang = a + (float)i * 0.6981f;
+            float ca = (float)cos((double)ang), sa = (float)sin((double)ang);
+            gfx_line(hx + ca * r, hy + sa * r, hx + ca * (r - H * 0.34f), hy + sa * (r - H * 0.34f),
+                     2.5f, 0x00E6D8FFu, (int)(110.0f + 130.0f * k));
+        }
+        /* 脚下汇聚的气旋 */
+        gfx_ring(bx, by - 2.0f, H * (0.30f + 0.10f * k), H * 0.09f, 0x00A070FFu, (int)(80.0f + 90.0f * k));
+        if (k >= 1.0f)
+            gfx_ring(hx, hy, H * 0.16f, H * 0.20f, 0x00FFFFFFu, 150 + (int)(90.0f * (float)sin((double)(t * 18.0f))));
+    }
+
+    /* ---- 技能特效: 蓄力斩的冲击环 / 二段跳的风环 ---- */
+    if (p->waveFx > 0.0f) {
+        float k = 1.0f - p->waveFx / 0.42f;
+        float cx = bx + (float)p->face * H * 0.40f;
+        gfx_ring(cx, by - H * 0.60f, H * (0.30f + 1.30f * k), H * (0.36f + 1.30f * k), 0x00C8B0FFu, (int)(220.0f * (1.0f - k)));
+        gfx_ring(cx, by - H * 0.60f, H * (0.20f + 1.00f * k), H * (0.24f + 1.00f * k), 0x00F0E8FFu, (int)(150.0f * (1.0f - k)));
+    }
+    if (p->windFx > 0.0f) {
+        float k = 1.0f - p->windFx / 0.35f;
+        gfx_ring(bx, by, 14.0f + 74.0f * k, 17.0f + 74.0f * k, 0x00C8E0FFu, (int)(210.0f * (1.0f - k)));
+        gfx_ring(bx, by, 8.0f + 48.0f * k, 10.0f + 48.0f * k, 0x00FFFFFFu, (int)(160.0f * (1.0f - k)));
+        /* 起跳时脚下踢起的风刃 */
+        for (i = 0; i < 6; i++) {
+            float an = 0.4f + (float)i * 1.05f;
+            float r0 = 10.0f + 40.0f * k, r1 = r0 + 18.0f;
+            gfx_line(bx + (float)cos((double)an) * r0, by + (float)sin((double)an) * r0 * 0.35f,
+                     bx + (float)cos((double)an) * r1, by + (float)sin((double)an) * r1 * 0.35f,
+                     2.0f, 0x00E8F4FFu, (int)(180.0f * (1.0f - k)));
+        }
+    }
+
+    /* ---- 剑 ---- */
+    if (p->atkPhase != 0) {
+        float passed = p->atkTotal - p->atkTimer;
+        float k = clampf(passed / (p->atkTotal * 0.75f), 0.0f, 1.0f);
+        if (p->atkDown) {
+            /* 斜下方突进: 剑从肩部斜插到前下方, 带一道拖尾 */
+            float f = (p->face > 0) ? 1.0f : -1.0f;
+            float x0 = bx - f * 10.0f, y0 = by - H * 0.72f;
+            float x1 = bx + f * H * 0.66f, y1 = by + H * 0.26f;
+            gfx_glow(x1, y1, 36.0f, 0x0098B8FFu, 140);
+            gfx_line(x0, y0, x1, y1, 9.0f, 0x0098B8FFu, 90);
+            gfx_line(x0, y0, x1, y1, 7.0f, 0x00E8E0C0u, 190);
+            gfx_line(x0, y0, x1, y1, 3.0f, 0x00FFFFFFu, 245);
+            gfx_line(x0 + f * 8.0f, y0 + 16.0f, x1 - f * 10.0f, y1 - 12.0f, 2.0f, 0x00C0D8FFu, 90);
+            gfx_glow(x0 + f * 10.0f, y0 + 10.0f, 24.0f, 0x00D8E8FFu, 80);
+        } else {
+            /* 四段各有各的弧线: 横斩 / 反手 / 上挑 / 竖劈 */
+            int   st = p->atkStage;
+            float f  = (p->face > 0) ? 1.0f : -1.0f;
+            float a0, sweep, r, cy2, thick, rad;
+            unsigned int bladeCol, glowCol;
+
+            switch (st) {
+            case 0:  a0 = -1.55f; sweep =  2.90f; r = H * 0.94f; cy2 = by - H * 0.46f;
+                     thick = 4.5f; rad = 22.0f; bladeCol = 0x00EAF0FFu; glowCol = 0x008C7CFFu; break;
+            case 1:  a0 =  1.35f; sweep = -2.90f; r = H * 0.96f; cy2 = by - H * 0.44f;
+                     thick = 4.5f; rad = 22.0f; bladeCol = 0x00EAF0FFu; glowCol = 0x008C7CFFu; break;
+            case 2:  a0 = -1.45f; sweep =  3.00f; r = H * 1.08f; cy2 = by - H * 0.46f;
+                     thick = 5.5f; rad = 26.0f; bladeCol = 0x00FFF2D6u; glowCol = 0x00B08CFFu; break;
+            case 4:  a0 = -2.40f; sweep =  3.60f; r = H * 1.55f; cy2 = by - H * 0.50f;      /* 蓄力斩: 设定图那种大紫月牙 */
+                     thick = 9.5f; rad = 48.0f; bladeCol = 0x00F2E8FFu; glowCol = 0x00965CFFu; break;
+            default: a0 = -2.30f; sweep =  3.30f; r = H * 1.26f; cy2 = by - H * 0.52f;
+                     thick = 7.0f; rad = 34.0f; bladeCol = 0x00FFF8E4u; glowCol = 0x00C898FFu; break;
+            }
+            /* 上挑: 从脚前起手, 一路撩到头顶上方 —— 竖着的一道大弧 */
+            if (p->atkUp) {
+                a0 = 0.42f; sweep = -2.05f; r = H * 1.14f; cy2 = by - H * 0.46f;
+                thick = 5.5f; rad = 30.0f; bladeCol = 0x00FFF6DCu; glowCol = 0x00FFB060u;
+            }
+            /* 朝向镜像 */
+            a0 = (f > 0.0f) ? a0 : (3.14159f - a0 - sweep);
+            {
+                float head = a0 + sweep * k;      /* 剑尖当前角度 */
+                slash_arc(bx, cy2, r, a0, head, sweep, thick, bladeCol, glowCol);
+                /* 剑刃本体: 从手到剑尖 */
+                gfx_line(bx + (float)cos((double)head) * H * 0.22f,
+                         cy2 + (float)sin((double)head) * H * 0.22f,
+                         bx + (float)cos((double)head) * r,
+                         cy2 + (float)sin((double)head) * r,
+                         thick * 0.55f, 0x00FFFFFFu, 245);
+                gfx_glow(bx + (float)cos((double)head) * r,
+                         cy2 + (float)sin((double)head) * r, rad, glowCol, 140);
+                if (st == 3)
+                    gfx_glow(bx + (float)cos((double)head) * r * 0.6f,
+                             cy2 + (float)sin((double)head) * r * 0.6f, rad * 1.6f, 0x00FFB050u, 70);
+                if (st == 4) {
+                    /* 蓄力斩: 弧心再炸一圈紫电 */
+                    float hx2 = bx + (float)cos((double)head) * r * 0.72f;
+                    float hy2 = cy2 + (float)sin((double)head) * r * 0.72f;
+                    int j;
+                    for (j = 0; j < 7; j++) {
+                        float an = (float)j * 0.8976f + t * 6.0f;
+                        gfx_line(hx2, hy2,
+                                 hx2 + (float)cos((double)an) * rad * 1.5f,
+                                 hy2 + (float)sin((double)an) * rad * 1.5f,
+                                 2.2f, 0x00D8C0FFu, 150);
+                    }
+                    gfx_ring(hx2, hy2, rad * 0.5f, rad * 0.62f, 0x00F4ECFFu, 170);
+                }
+                if (p->atkUp) {
+                    /* 上挑带起来的气流: 脚前四道竖线往上抽, 越往上越淡 */
+                    int j;
+                    for (j = 0; j < 5; j++) {
+                        float lx = bx + f * (12.0f + (float)j * 12.0f) - f * 6.0f * k;
+                        float ly = by - H * 0.05f - k * H * 0.34f;
+                        gfx_line(lx, ly, lx - f * 4.0f, ly - H * (0.30f + 0.10f * (float)j),
+                                 2.4f, 0x00FFE8B0u, (int)(170.0f - 26.0f * (float)j));
+                    }
+                }
+            }
+        }
+    }
+}

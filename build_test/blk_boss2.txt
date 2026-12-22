@@ -1,0 +1,132 @@
+/* ---------------- 第二阶段 · 望化: 黑肉块 + 胸腹巨眼 + 触须冠 + 破翼 ---------------- */
+void boss_draw_phase2(float bx, float by, float H, float t)
+{
+    float pk[40];
+    int i, k;
+    unsigned int dark   = 0x000D0818u;
+    unsigned int darkHi = 0x00241846u;
+    unsigned int rim    = 0x00704AB0u;
+    unsigned int glow   = 0x00A868FFu;
+    /* 地面阴影 + 背后透出的气场: 让它"站在场景里"而不是贴上去 */
+    gfx_ellipse(bx, by, H * 0.36f, H * 0.080f, 0x00000000u, 90);
+    gfx_glow(bx, by - H * 0.50f, H * 0.84f, 0x004A1C96u, 32);
+
+
+    /* ---- 1. 背后的黑花: 十片细长的花瓣, 长短交替, 慢慢旋转 ---- */
+    for (i = 0; i < 10; i++) {
+        float a = -1.5708f + (float)i * 0.6283f + (float)sin((double)(t * 0.5f)) * 0.10f;
+        float len = H * (0.42f + 0.16f * (float)(i % 3));
+        float w = H * 0.075f;
+        float ca = (float)cos((double)a), sa = (float)sin((double)a);
+        float ox = bx + ca * H * 0.14f, oy = by - H * 0.600f + sa * H * 0.14f;
+        float tx = bx + ca * len, ty = by - H * 0.600f + sa * len;
+        float nx = -sa * w, ny = ca * w;
+        pk[0] = ox + nx * 0.6f; pk[1] = oy + ny * 0.6f;
+        pk[2] = tx;             pk[3] = ty;
+        pk[4] = ox - nx * 0.6f; pk[5] = oy - ny * 0.6f;
+        gfx_poly(pk, 3, 0x000A0614u, 230);
+        gfx_line(ox, oy, tx, ty, 1.6f, rim, 70);
+    }
+
+    /* ---- 2. 触须: 一圈短而弯的, 末端带光 ---- */
+    for (i = 0; i < 12; i++) {
+        float ang = -2.90f + (float)i * 0.527f;
+        float len = H * (0.34f + 0.10f * (float)sin((double)(t * 1.6f + (float)i * 0.8f)));
+        float tipX = bx + (float)sin((double)ang) * len * 0.85f;
+        float tipY = by - H * 0.600f - (float)cos((double)ang) * len * 0.85f;
+        tendril(bx, by - H * 0.600f, ang, len, 4, 9.0f, 0x000A0614u, 235, 0.42f, t, (float)i);
+        gfx_glow(tipX, tipY, H * 0.040f, glow, 70);
+        gfx_circle(tipX, tipY, H * 0.013f, 0x00D8C0FFu, 200);
+    }
+
+    /* ---- 3. 两片破翼: 外缘做凹口, 不像梯形 ---- */
+    for (i = -1; i <= 1; i += 2) {
+        float f = (float)i * (1.0f + 0.04f * (float)sin((double)(t * 1.3f)));
+        pk[0] = bx;                  pk[1] = by - H * 0.660f;
+        pk[2] = bx + f * H * 0.34f;  pk[3] = by - H * 0.940f;
+        pk[4] = bx + f * H * 0.50f;  pk[5] = by - H * 0.840f;   /* 凹口 1 */
+        pk[6] = bx + f * H * 0.80f;  pk[7] = by - H * 0.900f;
+        pk[8] = bx + f * H * 0.93f;  pk[9] = by - H * 0.700f;
+        pk[10] = bx + f * H * 0.71f; pk[11] = by - H * 0.640f;  /* 凹口 2 */
+        pk[12] = bx + f * H * 1.00f; pk[13] = by - H * 0.500f;
+        pk[14] = bx + f * H * 0.68f; pk[15] = by - H * 0.470f;
+        pk[16] = bx + f * H * 0.84f; pk[17] = by - H * 0.270f;
+        pk[18] = bx + f * H * 0.46f; pk[19] = by - H * 0.350f;
+        gfx_poly(pk, 10, dark, 244);
+        /* 翼面比身体亮一档, 不然整片糊成黑的, 看不出是"翼" */
+        {
+            float wx[20];
+            int q;
+            for (q = 0; q < 20; q++) wx[q] = pk[q];
+            for (q = 0; q < 10; q++) { wx[q * 2] = bx + (wx[q * 2] - bx) * 0.86f; wx[q * 2 + 1] = by - H * 0.660f + (wx[q * 2 + 1] - (by - H * 0.660f)) * 0.88f; }
+            gfx_poly(wx, 10, 0x001E1440u, 210);
+        }
+        gfx_line(pk[2], pk[3], pk[4], pk[5], 2.4f, rim, 175);
+        gfx_line(pk[4], pk[5], pk[6], pk[7], 2.0f, rim, 150);
+        gfx_line(pk[8], pk[9], pk[10], pk[11], 2.0f, rim, 150);
+        gfx_line(pk[12], pk[13], pk[14], pk[15], 2.0f, rim, 140);
+        gfx_line(pk[16], pk[17], pk[18], pk[19], 2.0f, rim, 120);
+        /* 翼膜上的骨架 */
+        gfx_line(pk[0], pk[1], pk[12], pk[13], 1.6f, 0x00503488u, 130);
+        gfx_line(pk[0], pk[1], pk[16], pk[17], 1.4f, 0x00503488u, 110);
+    }
+
+    /* ---- 4. 躯干: 巨眼下面的袍子(下摆撕碎) ---- */
+    pk[0] = bx - H * 0.320f; pk[1] = by;
+    pk[2] = bx - H * 0.300f; pk[3] = by - H * 0.140f;
+    pk[4] = bx - H * 0.200f; pk[5] = by - H * 0.330f;
+    pk[6] = bx - H * 0.240f; pk[7] = by - H * 0.560f;
+    pk[8] = bx;              pk[9] = by - H * 0.680f;
+    pk[10] = bx + H * 0.240f; pk[11] = by - H * 0.560f;
+    pk[12] = bx + H * 0.200f; pk[13] = by - H * 0.330f;
+    pk[14] = bx + H * 0.300f; pk[15] = by - H * 0.140f;
+    pk[16] = bx + H * 0.320f; pk[17] = by;
+    gfx_poly(pk, 9, 0x000B0616u, 252);
+    /* 下摆的拖地破布 */
+    cloth_strip(bx - H * 0.240f, by - H * 0.120f, H * 0.180f, 4.6f, -0.10f, 0x000A0614u, 225, t, 0.2f);
+    cloth_strip(bx - H * 0.080f, by - H * 0.080f, H * 0.210f, 4.0f, -0.02f, 0x000A0614u, 215, t, 1.4f);
+    cloth_strip(bx + H * 0.090f, by - H * 0.080f, H * 0.200f, 4.0f, 0.04f, 0x000A0614u, 215, t, 2.6f);
+    cloth_strip(bx + H * 0.250f, by - H * 0.120f, H * 0.175f, 4.6f, 0.10f, 0x000A0614u, 225, t, 3.8f);
+
+    /* ---- 5. 胸腹巨眼 ---- */
+    {
+        float cy = by - H * 0.470f;
+        float pulse = 1.0f + 0.05f * (float)sin((double)t * 2.6f);
+        float R = H * 0.215f * pulse;
+        gfx_glow(bx, cy, R * 2.2f, 0x009050E0u, 160);
+        gfx_ellipse(bx, cy, R * 1.12f, R * 1.24f, 0x00060410u, 252);
+        gfx_ring(bx, cy, R * 0.92f, R * 1.04f, 0x007040C0u, 210);
+        gfx_ellipse(bx, cy, R * 0.86f, R * 0.96f, 0x00482880u, 235);
+        gfx_ellipse(bx, cy, R * 0.62f, R * 0.70f, 0x008A54E8u, 240);
+        gfx_ellipse(bx, cy, R * 0.40f, R * 0.46f, 0x00B078FFu, 240);
+        for (k = 0; k < 20; k++) {
+            float a = (float)k * 0.3142f + t * 0.30f;
+            float ca = (float)cos((double)a), sa = (float)sin((double)a);
+            gfx_line(bx + ca * R * 0.34f, cy + sa * R * 0.38f,
+                     bx + ca * R * 0.90f, cy + sa * R * 0.98f, 1.6f, 0x00D8C0FFu, 105);
+        }
+        gfx_ellipse(bx, cy, R * 0.16f, R * 0.36f, 0x00201A38u, 255);
+        gfx_ellipse(bx, cy, R * 0.075f, R * 0.24f, 0x00FFFFFFu, 225);
+        gfx_circle(bx, cy, R * 0.26f, 0x00F0E4FFu, 55);
+        for (k = 0; k < 8; k++) {
+            float a = (float)k * 0.7854f + t * 0.25f;
+            gfx_line(bx + (float)cos((double)a) * R * 1.05f, cy + (float)sin((double)a) * R * 1.15f,
+                     bx + (float)cos((double)a) * R * 1.55f, cy + (float)sin((double)a) * R * 1.70f,
+                     3.0f, dark, 215);
+        }
+    }
+
+    /* ---- 6. 头顶的小面具 ---- */
+    draw_mask(bx, by - H * 0.800f, H * 0.150f, 0, glow);
+
+    /* ---- 7. 环绕的碎晶 ---- */
+    for (i = 0; i < 9; i++) {
+        float a = t * 0.55f + (float)i * 0.6981f;
+        float rr = H * (0.52f + 0.06f * (float)sin((double)(t * 1.1f + (float)i)));
+        float fx = bx + (float)cos((double)a) * rr;
+        float fy = by - H * 0.520f + (float)sin((double)a) * rr * 0.62f;
+        gfx_glow(fx, fy, H * 0.055f, glow, 80);
+        gfx_diamond(fx, fy, H * 0.026f, 0x00D8C0FFu, 200);
+        gfx_diamond(fx, fy, H * 0.011f, 0x00FFFFFFu, 200);
+    }
+}

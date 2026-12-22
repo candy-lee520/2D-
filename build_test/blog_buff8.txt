@@ -1,0 +1,4 @@
+src\prj1400.cpp:116:37: error: use of undeclared identifier 'boss_dmg'
+  116 | int boss_contact_dmg(void) { return boss_dmg(&g_boss); }
+      |                                     ^~~~~~~~
+1 error generated.

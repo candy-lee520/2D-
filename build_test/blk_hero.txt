@@ -1,0 +1,169 @@
+void hero_pose(float bx, float by, float H, float sway)
+{
+    float pk[40];
+    float s = H * ((g_player.face < 0) ? -1.0f : 1.0f);    /* 带方向的水平比例: +s 朝面前 */
+    float flut = sway;
+    float br = (float)sin((double)(g_time * 2.1f)) * H * 0.004f;   /* 呼吸 */
+    unsigned int coat   = 0x0018203Au;       /* 外套: 近黑的藏青(比背景亮一档, 不然糊在一起) */
+    unsigned int coatHi = 0x00384878u;       /* 受光的边 */
+    unsigned int coatDk = 0x000C1020u;       /* 阴影 */
+    unsigned int rim    = 0x00607AAEu;       /* 月光打在轮廓上的边 */
+    unsigned int red    = 0x00BC2A34u;       /* 围巾 / 内衬的红 */
+    unsigned int redHi  = 0x00EE5C64u;
+    unsigned int redDk  = 0x006C141Eu;
+    unsigned int hairC  = 0x00FAF8FFu;
+    unsigned int hairSh = 0x00C4C2D8u;
+    unsigned int skin   = 0x00F0D8C0u;
+    unsigned int skinSh = 0x00BE9880u;
+    unsigned int shirt  = 0x00F2F0F6u;
+    unsigned int gold   = 0x00D8AE58u;
+    unsigned int boot   = 0x001A2238u;
+
+    /* ---- 1. 围巾: 绕颈的一圈 + 一条向后飘的飘带(收着尖, 不拉成一块板) ---- */
+    pk[0] = bx - s * 0.020f; pk[1] = by - H * 0.792f;
+    pk[2] = bx - s * 0.150f + flut * 0.35f; pk[3] = by - H * 0.782f;
+    pk[4] = bx - s * 0.268f + flut * 0.90f; pk[5] = by - H * 0.690f;
+    pk[6] = bx - s * 0.330f + flut * 1.30f; pk[7] = by - H * 0.596f;
+    pk[8] = bx - s * 0.300f + flut * 1.15f; pk[9] = by - H * 0.556f;
+    pk[10] = bx - s * 0.262f + flut * 0.95f; pk[11] = by - H * 0.612f;
+    pk[12] = bx - s * 0.196f + flut * 0.60f; pk[13] = by - H * 0.712f;
+    pk[14] = bx - s * 0.060f; pk[15] = by - H * 0.742f;
+    gfx_poly(pk, 8, redDk, 250);
+    /* 飘带的亮面(比底面窄一圈, 形成厚度) */
+    pk[0] = bx - s * 0.030f; pk[1] = by - H * 0.788f;
+    pk[2] = bx - s * 0.152f + flut * 0.35f; pk[3] = by - H * 0.772f;
+    pk[4] = bx - s * 0.256f + flut * 0.85f; pk[5] = by - H * 0.686f;
+    pk[6] = bx - s * 0.300f + flut * 1.15f; pk[7] = by - H * 0.606f;
+    pk[8] = bx - s * 0.266f + flut * 0.95f; pk[9] = by - H * 0.622f;
+    pk[10] = bx - s * 0.176f + flut * 0.55f; pk[11] = by - H * 0.718f;
+    gfx_poly(pk, 6, red, 252);
+    gfx_line(bx - s * 0.070f, by - H * 0.780f, bx - s * 0.262f + flut * 1.05f, by - H * 0.620f, 1.1f, redHi, 210);
+    /* 身前翻出来的那一段(短) */
+    pk[0] = bx + s * 0.020f; pk[1] = by - H * 0.796f;
+    pk[2] = bx + s * 0.112f; pk[3] = by - H * 0.766f;
+    pk[4] = bx + s * 0.086f + flut * 0.25f; pk[5] = by - H * 0.664f;
+    pk[6] = bx + s * 0.020f; pk[7] = by - H * 0.712f;
+    gfx_poly(pk, 4, red, 250);
+
+    /* ---- 2. 外套后摆: 破口锯齿 + 轮廓上的月光边 ---- */
+    pk[0] = bx - s * 0.040f; pk[1] = by - H * 0.770f;
+    pk[2] = bx - s * 0.196f + flut * 0.42f; pk[3] = by - H * 0.500f;
+    pk[4] = bx - s * 0.284f + flut * 0.86f; pk[5] = by - H * 0.240f;
+    pk[6] = bx - s * 0.222f + flut * 0.76f; pk[7] = by - H * 0.306f;
+    pk[8] = bx - s * 0.176f + flut * 0.62f; pk[9] = by - H * 0.150f;
+    pk[10] = bx - s * 0.100f + flut * 0.38f; pk[11] = by - H * 0.214f;
+    pk[12] = bx - s * 0.020f; pk[13] = by - H * 0.360f;
+    gfx_poly(pk, 7, coat, 255);
+    /* 下摆内侧露出的红衬: 只留一道细边, 不要整块 */
+    gfx_line(bx - s * 0.282f + flut * 0.86f, by - H * 0.244f,
+             bx - s * 0.178f + flut * 0.62f, by - H * 0.154f, 2.4f, red, 230);
+    gfx_line(bx - s * 0.178f + flut * 0.62f, by - H * 0.154f,
+             bx - s * 0.104f + flut * 0.38f, by - H * 0.218f, 2.2f, red, 210);
+    /* 外沿的月光边(设定图里后背那一线冷光) */
+    gfx_line(bx - s * 0.044f, by - H * 0.766f, bx - s * 0.284f + flut * 0.86f, by - H * 0.242f, 1.3f, rim, 150);
+
+    /* ---- 3. 腿 + 靴(先画, 藏在外套后面) ---- */
+    if (g_player.onGround) {
+        float ph = (float)sin((double)(g_time * 13.0f)) * (fabsf(g_player.vx) > 20.0f ? H * 0.10f : H * 0.01f);
+        gfx_line(bx - s * 0.045f, by - H * 0.245f, bx - s * 0.050f + ph, by - H * 0.035f, 4.4f, coatDk, 255);
+        gfx_line(bx + s * 0.045f, by - H * 0.245f, bx + s * 0.050f - ph, by - H * 0.035f, 4.4f, coatDk, 255);
+        gfx_line(bx - s * 0.045f, by - H * 0.245f, bx - s * 0.050f + ph, by - H * 0.035f, 1.2f, rim, 90);
+        /* 靴: 深色块 + 金扣 */
+        gfx_rect_a(bx - s * 0.050f + ph - H * 0.034f, by - H * 0.034f, H * 0.072f, H * 0.034f, boot, 255);
+        gfx_rect_a(bx + s * 0.050f - ph - H * 0.038f, by - H * 0.034f, H * 0.072f, H * 0.034f, boot, 255);
+        gfx_px((int)(bx - s * 0.050f + ph), (int)(by - H * 0.022f), gold);
+        gfx_px((int)(bx + s * 0.050f - ph), (int)(by - H * 0.022f), gold);
+    } else {
+        gfx_line(bx - s * 0.045f, by - H * 0.245f, bx - s * 0.105f, by - H * 0.060f, 4.4f, coatDk, 255);
+        gfx_line(bx + s * 0.045f, by - H * 0.245f, bx + s * 0.115f, by - H * 0.100f, 4.4f, coatDk, 255);
+        gfx_rect_a(bx - s * 0.105f - H * 0.034f, by - H * 0.062f, H * 0.078f, H * 0.032f, boot, 255);
+        gfx_rect_a(bx + s * 0.115f - H * 0.038f, by - H * 0.102f, H * 0.078f, H * 0.032f, boot, 255);
+    }
+
+    /* ---- 4. 外套躯干 ---- */
+    pk[0] = bx - s * 0.105f; pk[1] = by - H * 0.780f;
+    pk[2] = bx + s * 0.105f; pk[3] = by - H * 0.780f;
+    pk[4] = bx + s * 0.120f; pk[5] = by - H * 0.470f;
+    pk[6] = bx - s * 0.120f; pk[7] = by - H * 0.470f;
+    gfx_poly(pk, 4, coat, 255);
+    /* 右侧受光边 + 左侧暗边: 让躯干有圆柱感 */
+    gfx_line(bx + s * 0.100f, by - H * 0.768f, bx + s * 0.114f, by - H * 0.478f, 1.6f, coatHi, 200);
+    gfx_line(bx - s * 0.100f, by - H * 0.768f, bx - s * 0.114f, by - H * 0.478f, 1.6f, coatDk, 230);
+    /* 立起来的领子 */
+    pk[0] = bx - s * 0.105f; pk[1] = by - H * 0.780f;
+    pk[2] = bx - s * 0.086f; pk[3] = by - H * 0.858f;
+    pk[4] = bx + s * 0.086f; pk[5] = by - H * 0.858f;
+    pk[6] = bx + s * 0.105f; pk[7] = by - H * 0.780f;
+    gfx_poly(pk, 4, coatDk, 250);
+    gfx_line(bx - s * 0.088f, by - H * 0.850f, bx + s * 0.088f, by - H * 0.850f, 1.2f, coatHi, 160);
+
+    /* 白衬衫的 V 领 + 红领带 */
+    pk[0] = bx - s * 0.042f; pk[1] = by - H * 0.788f;
+    pk[2] = bx + s * 0.042f; pk[3] = by - H * 0.788f;
+    pk[4] = bx;              pk[5] = by - H * 0.615f;
+    gfx_poly(pk, 3, shirt, 250);
+    pk[0] = bx;              pk[1] = by - H * 0.782f;
+    pk[2] = bx - s * 0.016f; pk[3] = by - H * 0.660f;
+    pk[4] = bx + s * 0.016f; pk[5] = by - H * 0.660f;
+    gfx_poly(pk, 3, red, 245);
+    /* 外套的翻领: 两条斜压住衬衫 */
+    gfx_line(bx - s * 0.052f, by - H * 0.792f, bx - s * 0.012f, by - H * 0.612f, 2.4f, coat, 255);
+    gfx_line(bx + s * 0.052f, by - H * 0.792f, bx + s * 0.012f, by - H * 0.612f, 2.4f, coat, 255);
+
+    /* 腰带 + 金扣 + 胸前的红菱 */
+    gfx_rect_a(bx - s * 0.120f, by - H * 0.500f, s * 0.240f, H * 0.042f, 0x00242C48u, 250);
+    gfx_rect_a(bx - s * 0.022f, by - H * 0.496f, s * 0.044f, H * 0.034f, gold, 240);
+    gfx_diamond(bx + s * 0.058f, by - H * 0.662f, H * 0.024f, red, 235);
+    gfx_diamond(bx + s * 0.058f, by - H * 0.662f, H * 0.011f, redHi, 240);
+
+    /* ---- 5. 手臂: 后手垂在身侧, 前手(握剑手)在体前 ---- */
+    gfx_line(bx - s * 0.088f, by - H * 0.752f + br, bx - s * 0.128f, by - H * 0.522f, 3.0f, coatDk, 255);
+    gfx_circle(bx - s * 0.130f, by - H * 0.510f, H * 0.028f, 0x00101628u, 255);   /* 手套 */
+    gfx_line(bx + s * 0.082f, by - H * 0.752f + br, bx + s * 0.140f, by - H * 0.508f, 3.4f, coat, 255);
+    gfx_circle(bx + s * 0.140f, by - H * 0.502f, H * 0.030f, skin, 250);           /* 露出来的手 */
+
+    /* ---- 6. 红围巾绕颈一圈 ---- */
+    gfx_rect_a(bx - s * 0.100f, by - H * 0.800f + br, s * 0.200f, H * 0.060f, red, 255);
+    gfx_circle(bx + s * 0.044f, by - H * 0.780f + br, H * 0.034f, redHi, 255);
+    gfx_line(bx - s * 0.096f, by - H * 0.796f + br, bx + s * 0.096f, by - H * 0.796f + br, 1.2f, redHi, 130);
+
+    /* ---- 7. 头: 脸 + 白发(一大团带 5 个发尖) ---- */
+    gfx_circle(bx + s * 0.010f, by - H * 0.888f + br, H * 0.084f, skin, 252);
+    gfx_circle(bx - s * 0.034f, by - H * 0.882f + br, H * 0.056f, skinSh, 80);     /* 后侧的阴影 */
+    /* 白发主体 */
+    pk[0] = bx + s * 0.098f;  pk[1] = by - H * 0.930f + br;
+    pk[2] = bx + s * 0.116f;  pk[3] = by - H * 0.986f + br;
+    pk[4] = bx + s * 0.050f;  pk[5] = by - H * 0.960f + br;
+    pk[6] = bx + s * 0.060f;  pk[7] = by - H * 1.046f + br;
+    pk[8] = bx - s * 0.004f;  pk[9] = by - H * 0.986f + br;
+    pk[10] = bx - s * 0.048f; pk[11] = by - H * 1.048f + br;
+    pk[12] = bx - s * 0.072f; pk[13] = by - H * 0.972f + br;
+    pk[14] = bx - s * 0.126f; pk[15] = by - H * 1.008f + br;
+    pk[16] = bx - s * 0.116f; pk[17] = by - H * 0.918f + br;
+    pk[18] = bx - s * 0.058f; pk[19] = by - H * 0.940f + br;
+    pk[20] = bx + s * 0.044f; pk[21] = by - H * 0.950f + br;
+    gfx_poly(pk, 11, hairC, 254);
+    /* 发根阴影 + 两缕垂到脸侧的碎发 */
+    pk[0] = bx - s * 0.010f; pk[1] = by - H * 0.996f + br;
+    pk[2] = bx - s * 0.098f; pk[3] = by - H * 0.960f + br;
+    pk[4] = bx - s * 0.076f; pk[5] = by - H * 0.932f + br;
+    gfx_poly(pk, 3, hairSh, 130);
+    gfx_line(bx + s * 0.092f, by - H * 0.926f + br, bx + s * 0.110f, by - H * 0.842f + br, 2.2f, hairC, 250);
+    gfx_line(bx - s * 0.092f, by - H * 0.930f + br, bx - s * 0.124f, by - H * 0.834f + br, 2.6f, hairC, 250);
+    gfx_line(bx - s * 0.124f, by - H * 0.834f + br, bx - s * 0.106f, by - H * 0.794f + br, 1.6f, hairSh, 200);
+    /* 刘海: 一排尖压在额头上 */
+    pk[0] = bx - s * 0.080f;  pk[1] = by - H * 0.948f + br;
+    pk[2] = bx - s * 0.026f;  pk[3] = by - H * 0.894f + br;
+    pk[4] = bx + s * 0.012f;  pk[5] = by - H * 0.928f + br;
+    pk[6] = bx + s * 0.056f;  pk[7] = by - H * 0.888f + br;
+    pk[8] = bx + s * 0.094f;  pk[9] = by - H * 0.932f + br;
+    pk[10] = bx + s * 0.070f; pk[11] = by - H * 0.996f + br;
+    pk[12] = bx - s * 0.060f; pk[13] = by - H * 0.996f + br;
+    gfx_poly(pk, 7, hairC, 252);
+    /* 眼: 眼窝暗线 + 红瞳 + 高光; 眉压低 */
+    gfx_line(bx + s * 0.026f, by - H * 0.894f + br, bx + s * 0.076f, by - H * 0.890f + br, 2.2f, 0x002E2038u, 180);
+    gfx_line(bx + s * 0.034f, by - H * 0.878f + br, bx + s * 0.072f, by - H * 0.876f + br, 2.0f, 0x00B01E2Eu, 255);
+    gfx_px((int)(bx + s * 0.060f), (int)(by - H * 0.884f + br), 0x00FFDCE4u);
+    gfx_line(bx - s * 0.012f, by - H * 0.876f + br, bx - s * 0.000f, by - H * 0.876f + br, 1.8f, 0x00801A28u, 210);
+    gfx_px((int)(bx + s * 0.038f), (int)(by - H * 0.844f + br), 0x00A87A6Au);   /* 嘴 */
+}

@@ -1,0 +1,13 @@
+src\prj1400.cpp:114:9: error: use of undeclared identifier 'spawn_pillars'
+  114 |         spawn_pillars(3);
+      |         ^~~~~~~~~~~~~
+src\prj1400.cpp:125:33: error: use of undeclared identifier 'spawn_blades'
+  125 |     if (kind == BATK_THROW)   { spawn_blades(4); return 1; }
+      |                                 ^~~~~~~~~~~~
+src\prj1400.cpp:126:33: error: use of undeclared identifier 'spawn_waves'
+  126 |     if (kind == BATK_WAVE)    { spawn_waves();   return 1; }
+      |                                 ^~~~~~~~~~~
+src\prj1400.cpp:127:33: error: use of undeclared identifier 'spawn_bounces'
+  127 |     if (kind == BPROJ_BOUNCE) { spawn_bounces(3); return 1; }
+      |                                 ^~~~~~~~~~~~~
+4 errors generated.
